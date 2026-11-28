@@ -21,6 +21,7 @@ import ProductList from "../components/admin/ProductList";
 import CategoryForm from "../components/admin/CategoryForm";
 import HeroBannerManager from "../components/admin/HeroBannerManager";
 import DeliveryOTPManager from "../components/admin/DeliveryOTPManager";
+import ProductIntelligence from "../components/admin/ProductIntelligence";
 import AuthModal from "../components/auth/AuthModal";
 import { FaNairaSign } from "react-icons/fa6";
 import { getCanonicalUrl } from "../lib/site";
@@ -171,6 +172,33 @@ function AdminPage() {
       setEditingProduct(null);
     } catch (err) {
       setError(err.message || "Unable to save product.");
+    } finally {
+      setProductLoading(false);
+    }
+  }
+
+  // Bulk catalogue management
+  async function handleBulkAction(action, productIds) {
+    setProductLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/catalogue-management", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, productIds }),
+      });
+      
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Unable to perform bulk action.");
+      
+      // Refresh products list
+      const productsResponse = await fetch("/api/products");
+      if (productsResponse.ok) {
+        const productsData = await productsResponse.json();
+        setProducts(productsData.products || []);
+      }
+    } catch (err) {
+      setError(err.message || "Unable to perform bulk action.");
     } finally {
       setProductLoading(false);
     }
@@ -335,6 +363,7 @@ function AdminPage() {
     { key: "products", label: "Products", icon: Box },
     { key: "categories", label: "Categories", icon: Package },
     { key: "hero-banner", label: "Hero Banner", icon: ImageIcon },
+    { key: "product-intelligence", label: "Product Intelligence", icon: FaNairaSign },
   ];
 
   return (
@@ -539,6 +568,7 @@ function AdminPage() {
                 onEdit={handleEditProduct}
                 onDelete={handleDeleteProduct}
                 onAdd={handleAddProduct}
+                onBulkAction={handleBulkAction}
               />
             )}
           </section>
@@ -617,6 +647,10 @@ function AdminPage() {
         ) : activeTab === "hero-banner" ? (
           <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden">
             <HeroBannerManager />
+          </section>
+        ) : activeTab === "product-intelligence" ? (
+          <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden p-6">
+            <ProductIntelligence />
           </section>
         ) : null}
 

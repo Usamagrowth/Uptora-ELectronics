@@ -129,6 +129,32 @@ const ProductSchema = new mongoose.Schema(
       default: false,
     },
     
+    // Publication and archive status
+    isPublished: {
+      type: Boolean,
+      default: true,
+    },
+    
+    isArchived: {
+      type: Boolean,
+      default: false,
+    },
+    
+    archivedAt: {
+      type: Date,
+      default: null,
+    },
+    
+    archivedBy: {
+      type: String,
+      trim: true,
+    },
+    
+    archiveReason: {
+      type: String,
+      trim: true,
+    },
+    
     // Tags for filtering
     tags: {
       type: [String],
@@ -176,6 +202,8 @@ ProductSchema.index({ inStock: 1 });
 ProductSchema.index({ price: 1 });
 ProductSchema.index({ createdAt: -1 });
 ProductSchema.index({ name: "text", description: "text", category: "text" });
+ProductSchema.index({ isPublished: 1 });
+ProductSchema.index({ isArchived: 1 });
 
 // Update timestamp before save
 ProductSchema.pre("save", function (next) {

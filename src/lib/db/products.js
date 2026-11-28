@@ -34,6 +34,11 @@ function formatProduct(doc) {
     tags: doc.tags || [],
     warranty: doc.warranty,
     deliveryInformation: doc.deliveryInformation,
+    isPublished: doc.isPublished !== undefined ? doc.isPublished : true,
+    isArchived: doc.isArchived || false,
+    archivedAt: doc.archivedAt,
+    archivedBy: doc.archivedBy,
+    archiveReason: doc.archiveReason,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
@@ -73,6 +78,8 @@ export async function createProduct(productData) {
     tags: productData.tags || [],
     warranty: productData.warranty || null,
     deliveryInformation: productData.deliveryInformation || null,
+    isPublished: productData.isPublished !== undefined ? productData.isPublished : true,
+    isArchived: false,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -125,6 +132,8 @@ export async function getAllProducts(filters = {}, options = {}) {
     minPrice,
     maxPrice,
     search,
+    isPublished,
+    isArchived,
   } = filters;
   
   const {
@@ -144,6 +153,8 @@ export async function getAllProducts(filters = {}, options = {}) {
   if (newArrival !== undefined) query.newArrival = newArrival;
   if (sale !== undefined) query.sale = sale;
   if (inStock !== undefined) query.inStock = inStock;
+  if (isPublished !== undefined) query.isPublished = isPublished;
+  if (isArchived !== undefined) query.isArchived = isArchived;
   
   if (minPrice !== undefined || maxPrice !== undefined) {
     query.price = {};
@@ -190,7 +201,7 @@ export async function getFeaturedProducts(limit = 8) {
   const db = await getDb();
   const docs = await db
     .collection(COLLECTION)
-    .find({ featured: true, inStock: true })
+    .find({ featured: true, inStock: true, isPublished: true, isArchived: false })
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();
@@ -204,7 +215,7 @@ export async function getBestSellerProducts(limit = 8) {
   const db = await getDb();
   const docs = await db
     .collection(COLLECTION)
-    .find({ bestSeller: true, inStock: true })
+    .find({ bestSeller: true, inStock: true, isPublished: true, isArchived: false })
     .sort({ price: -1 })
     .limit(limit)
     .toArray();
@@ -218,7 +229,7 @@ export async function getNewArrivalProducts(limit = 8) {
   const db = await getDb();
   const docs = await db
     .collection(COLLECTION)
-    .find({ newArrival: true, inStock: true })
+    .find({ newArrival: true, inStock: true, isPublished: true, isArchived: false })
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();
@@ -232,7 +243,7 @@ export async function getSaleProducts(limit = 8) {
   const db = await getDb();
   const docs = await db
     .collection(COLLECTION)
-    .find({ sale: true, inStock: true })
+    .find({ sale: true, inStock: true, isPublished: true, isArchived: false })
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();
@@ -253,6 +264,8 @@ export async function searchProducts(query, limit = 20) {
         { category: { $regex: query, $options: "i" } },
         { brand: { $regex: query, $options: "i" } },
       ],
+      isPublished: true,
+      isArchived: false,
     })
     .limit(limit)
     .toArray();
@@ -268,7 +281,10 @@ export async function getProductsByFilters(filters = {}, limit = 20, sort = "rel
   const { category, minPrice, maxPrice, brand } = filters;
   
   // Build query
-  const query = {};
+  const query = {
+    isPublished: true,
+    isArchived: false,
+  };
   
   if (category) query.category = category;
   if (brand) query.brand = brand;
@@ -317,6 +333,8 @@ export async function getRelatedProducts(productId, category, limit = 4) {
       category,
       id: { $ne: Number(productId) },
       inStock: true,
+      isPublished: true,
+      isArchived: false,
     })
     .limit(limit)
     .toArray();
@@ -428,4 +446,128 @@ export async function bulkUpdateProducts(updates) {
   
   const result = await db.collection(COLLECTION).bulkWrite(bulkOps);
   return result;
+}
+
+/**
+ * Archive products
+ */
+export async function archiveProducts(productIds, archivedBy, archiveReason = "") {
+  const db = await getDb();
+  const result = await db.collection(COLLECTION).updateMany(
+    { id: { $in: productIds.map(id => Number(id)) } },
+    { 
+      $set: { 
+        isArchived: true, 
+        isPublished: false,
+        archivedAt: new Date(),
+        archivedBy,
+        archiveReason,
+        updatedAt: new Date()
+      } 
+    }
+  );
+  return result;
+}
+
+/**
+ * Unpublish products
+ */
+export async function unpublishProducts(productIds) {
+  const db = await getDb();
+  const result = await db.collection(COLLECTION).updateMany(
+    { id: { $in: productIds.map(id => Number(id)) } },
+    { $set: { isPublished: false, updatedAt: new Date() } }
+  );
+  return result;
+}
+
+/**
+ * Publish products
+ */
+export async function publishProducts(productIds) {
+  const db = await getDb();
+  const result = await db.collection(COLLECTION).updateMany(
+    { id: { $in: productIds.map(id => Number(id)) } },
+    { $set: { isPublished: true, updatedAt: new Date() } }
+  );
+  return result;
+}
+
+/**
+ * Restore archived products
+ */
+export async function restoreProducts(productIds) {
+  const db = await getDb();
+  const result = await db.collection(COLLECTION).updateMany(
+    { id: { $in: productIds.map(id => Number(id)) } },
+    { 
+      $set: { 
+        isArchived: false, 
+        isPublished: true,
+        updatedAt: new Date()
+      } 
+    }
+  );
+  return result;
+}
+
+/**
+ * Get archived products
+ */
+export async function getArchivedProducts(options = {}) {
+  const db = await getDb();
+  const { limit = 50, skip = 0 } = options;
+  
+  const docs = await db
+    .collection(COLLECTION)
+    .find({ isArchived: true })
+    .sort({ archivedAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .toArray();
+  
+  const total = await db.collection(COLLECTION).countDocuments({ isArchived: true });
+  
+  return {
+    products: docs.map(formatProduct),
+    total,
+    limit,
+    skip,
+  };
+}
+
+/**
+ * Get products by publication status
+ */
+export async function getProductsByStatus(status, options = {}) {
+  const db = await getDb();
+  const { limit = 50, skip = 0 } = options;
+  
+  const query = {};
+  if (status === "published") {
+    query.isPublished = true;
+    query.isArchived = false;
+  } else if (status === "unpublished") {
+    query.isPublished = false;
+    query.isArchived = false;
+  } else if (status === "archived") {
+    query.isArchived = true;
+  }
+  
+  const docs = await db
+    .collection(COLLECTION)
+    .find(query)
+    .sort({ updatedAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .toArray();
+  
+  const total = await db.collection(COLLECTION).countDocuments(query);
+  
+  return {
+    products: docs.map(formatProduct),
+    total,
+    limit,
+    skip,
+  };
 }

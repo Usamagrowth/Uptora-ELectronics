@@ -39,6 +39,13 @@ export default async function handler(req, res) {
         if (minPrice) filters.minPrice = minPrice;
         if (maxPrice) filters.maxPrice = maxPrice;
         if (search) filters.search = search;
+        
+        // By default, only show published and non-archived products for storefront
+        // This can be overridden by explicitly setting isPublished or isArchived
+        if (filters.isPublished === undefined && filters.isArchived === undefined) {
+          filters.isPublished = true;
+          filters.isArchived = false;
+        }
 
         const options = {
           limit: parseInt(limit),
