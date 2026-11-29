@@ -34,6 +34,7 @@ function formatProduct(doc) {
     tags: doc.tags || [],
     warranty: doc.warranty,
     deliveryInformation: doc.deliveryInformation,
+    purchasingMethod: doc.purchasingMethod || "direct_checkout",
     isPublished: doc.isPublished !== undefined ? doc.isPublished : true,
     isArchived: doc.isArchived || false,
     archivedAt: doc.archivedAt,
@@ -42,6 +43,14 @@ function formatProduct(doc) {
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
+}
+
+function generateSlug(value) {
+  return String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 /**
@@ -54,9 +63,23 @@ export async function createProduct(productData) {
   const lastProduct = await db.collection(COLLECTION).find({}, { id: 1 }).sort({ id: -1 }).limit(1).toArray();
   const nextId = lastProduct.length > 0 ? lastProduct[0].id + 1 : 1;
   
+  // Generate unique slug
+  const baseSlug = generateSlug(productData.slug || productData.name);
+  if (!baseSlug) {
+    throw new Error("Product name is required to generate a slug.");
+  }
+  
+  let slug = baseSlug;
+  let suffix = 2;
+  
+  while (await db.collection(COLLECTION).findOne({ slug })) {
+    slug = `${baseSlug}-${suffix}`;
+    suffix++;
+  }
+  
   const doc = {
     id: nextId,
-    slug: productData.slug,
+    slug: slug,
     name: productData.name,
     brand: productData.brand || null,
     category: productData.category,
@@ -78,6 +101,7 @@ export async function createProduct(productData) {
     tags: productData.tags || [],
     warranty: productData.warranty || null,
     deliveryInformation: productData.deliveryInformation || null,
+    purchasingMethod: productData.purchasingMethod || "direct_checkout",
     isPublished: productData.isPublished !== undefined ? productData.isPublished : true,
     isArchived: false,
     createdAt: new Date(),
@@ -348,6 +372,19 @@ export async function getCategories() {
   const db = await getDb();
   const categories = await db.collection(COLLECTION).distinct("category");
   return ["All", ...categories.sort()];
+}
+
+/**
+ * Get subcategories for a specific category
+ */
+export async function getSubcategories(category) {
+  const db = await getDb();
+  if (!category || category === "All") {
+    const subcategories = await db.collection(COLLECTION).distinct("subcategory");
+    return subcategories.filter(Boolean).sort();
+  }
+  const subcategories = await db.collection(COLLECTION).distinct("subcategory", { category });
+  return subcategories.filter(Boolean).sort();
 }
 
 /**

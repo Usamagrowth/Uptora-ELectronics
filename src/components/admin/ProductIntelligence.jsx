@@ -76,6 +76,7 @@ export default function ProductIntelligence() {
 
 function OverviewTab({ stats, loading }) {
   const [seeding, setSeeding] = useState(false);
+  const [seedingProducts, setSeedingProducts] = useState(false);
 
   const handleSeedData = async () => {
     if (!confirm("This will seed initial suppliers and pricing rules. Continue?")) return;
@@ -104,6 +105,31 @@ function OverviewTab({ stats, loading }) {
     }
   };
 
+  const handleSeedSampleProducts = async () => {
+    if (!confirm("This will add 5-10 sample products to each category. Continue?")) return;
+    
+    setSeedingProducts(true);
+    try {
+      const res = await fetch("/api/admin/seed-sample-products", {
+        method: "POST",
+      });
+      
+      if (res.ok) {
+        const data = await res.json();
+        alert(`Successfully created ${data.created} products. ${data.failed} failed.`);
+        // Refresh stats
+        window.location.reload();
+      } else {
+        alert("Failed to seed sample products");
+      }
+    } catch (error) {
+      console.error("Error seeding sample products:", error);
+      alert("Error seeding sample products");
+    } finally {
+      setSeedingProducts(false);
+    }
+  };
+
   if (loading) {
     return <div className="text-center py-12">Loading overview...</div>;
   }
@@ -112,13 +138,20 @@ function OverviewTab({ stats, loading }) {
     return (
       <div className="space-y-6">
         <div className="text-center py-12 text-gray-500">No data available</div>
-        <div className="text-center">
+        <div className="text-center space-x-2">
           <button
             onClick={handleSeedData}
             disabled={seeding}
             className="bg-orange-600 text-white px-6 py-3 rounded-lg hover:bg-orange-700 disabled:opacity-50"
           >
             {seeding ? "Seeding..." : "Seed Initial Data"}
+          </button>
+          <button
+            onClick={handleSeedSampleProducts}
+            disabled={seedingProducts}
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 disabled:opacity-50"
+          >
+            {seedingProducts ? "Seeding Products..." : "Seed Sample Products"}
           </button>
         </div>
       </div>
@@ -127,14 +160,14 @@ function OverviewTab({ stats, loading }) {
 
   return (
     <div className="space-y-6">
-      {/* Seed Data Button */}
-      {stats.suppliers.total === 0 && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-blue-800">No suppliers configured yet</p>
-              <p className="text-xs text-blue-600">Seed initial suppliers and pricing rules to get started</p>
-            </div>
+      {/* Seed Data Buttons */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-blue-800">Quick Setup Options</p>
+            <p className="text-xs text-blue-600">Seed initial data or add sample products to populate your catalogue</p>
+          </div>
+          <div className="space-x-2">
             <button
               onClick={handleSeedData}
               disabled={seeding}
@@ -142,9 +175,16 @@ function OverviewTab({ stats, loading }) {
             >
               {seeding ? "Seeding..." : "Seed Initial Data"}
             </button>
+            <button
+              onClick={handleSeedSampleProducts}
+              disabled={seedingProducts}
+              className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 disabled:opacity-50"
+            >
+              {seedingProducts ? "Seeding Products..." : "Seed Sample Products"}
+            </button>
           </div>
         </div>
-      )}
+      </div>
 
       {/* Supplier Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -819,6 +859,18 @@ function DraftsTab() {
     if (selectedDrafts.length === 0) {
       alert("Please select at least one draft");
       return;
+    }
+
+    if (action === "bulk_delete") {
+      if (!confirm(`Are you sure you want to delete ${selectedDrafts.length} draft(s)?`)) return;
+    }
+
+    if (action === "approve") {
+      if (!confirm(`Are you sure you want to approve ${selectedDrafts.length} draft(s) and publish them as products?`)) return;
+    }
+
+    if (action === "reject") {
+      if (!confirm(`Are you sure you want to reject ${selectedDrafts.length} draft(s)?`)) return;
     }
 
     try {

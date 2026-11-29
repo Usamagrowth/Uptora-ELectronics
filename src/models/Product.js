@@ -173,6 +173,14 @@ const ProductSchema = new mongoose.Schema(
       trim: true,
     },
     
+    // Purchasing method
+    purchasingMethod: {
+      type: String,
+      enum: ["direct_checkout", "price_confirmation"],
+      default: "direct_checkout",
+      trim: true,
+    },
+    
     // Timestamps
     createdAt: {
       type: Date,
@@ -204,6 +212,7 @@ ProductSchema.index({ createdAt: -1 });
 ProductSchema.index({ name: "text", description: "text", category: "text" });
 ProductSchema.index({ isPublished: 1 });
 ProductSchema.index({ isArchived: 1 });
+ProductSchema.index({ purchasingMethod: 1 });
 
 // Update timestamp before save
 ProductSchema.pre("save", function (next) {

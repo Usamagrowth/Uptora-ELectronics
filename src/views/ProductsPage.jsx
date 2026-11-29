@@ -489,6 +489,10 @@ function ProductsPage() {
 
       {/* Category Pill Bar */}
       
+      {/* Search Bar - Always visible on all pages */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-6 mb-6">
+        <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      </div>
 
       <main className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 sm:pb-20 lg:px-8">
         <section className="-mt-6 grid grid-cols-3 gap-4 sm:grid-cols-5">

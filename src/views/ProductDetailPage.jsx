@@ -22,6 +22,7 @@ function ProductDetailPage() {
   const [relatedLoading, setRelatedLoading] = useState(false);
   const [selectedOption, setSelectedOption] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [showPriceConfirmation, setShowPriceConfirmation] = useState(false);
 
   const qtyRef = useRef(null);
 
@@ -157,6 +158,24 @@ function ProductDetailPage() {
     trackAddToCart(productToAdd, quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
+  }
+
+  function handleBuyNow() {
+    // Check purchasing method
+    if (product.purchasingMethod === "price_confirmation") {
+      setShowPriceConfirmation(true);
+    } else {
+      // Direct checkout - proceed to checkout page
+      router.push("/checkout");
+    }
+  }
+
+  function handleConfirmPriceOnWhatsApp() {
+    const productUrl = typeof window !== "undefined" ? window.location.href : "";
+    const message = `Hi Uptora Electronics! I'm interested in confirming the price and availability for:\n\nProduct: ${product.name}\n${product.brand ? `Brand: ${product.brand}\n` : ""}${product.category ? `Category: ${product.category}\n` : ""}Displayed Price: ₦${product.price.toLocaleString()}\n\nProduct Link: ${productUrl}\n\nCould you please confirm the current price and availability?`;
+    const whatsappUrl = `https://wa.me/2349024988998?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, "_blank");
+    setShowPriceConfirmation(false);
   }
 
   function renderStars(r) {
@@ -357,12 +376,12 @@ function ProductDetailPage() {
                     {added ? `✓ ${quantity} item${quantity > 1 ? "s" : ""} added!` : `Add ${quantity > 1 ? quantity + "× " : ""}to Cart`}
                   </button>
 
-                  <Link
-                    href="/checkout"
+                  <button
+                    onClick={handleBuyNow}
                     className="block w-full text-center py-3 sm:py-3.5 rounded-xl font-bold text-sm sm:text-base border-2 border-brand-500 text-brand-500 hover:bg-brand-50 transition-colors"
                   >
                     Buy Now →
-                  </Link>
+                  </button>
                 </div>
               ) : (
                 <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm font-medium border border-red-200">
@@ -440,6 +459,37 @@ function ProductDetailPage() {
             </div>
           </section>
         ) : null}
+
+        {/* Price Confirmation Modal */}
+        {showPriceConfirmation && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">Confirm Current Price</h3>
+              <p className="text-gray-600 text-sm mb-6 leading-relaxed">
+                Product prices and availability may change due to supplier updates.
+                To ensure you receive the correct price, please confirm the latest price and availability with our team on WhatsApp before making payment.
+                Your purchase is not yet confirmed.
+              </p>
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={handleConfirmPriceOnWhatsApp}
+                  className="w-full py-3 rounded-xl font-bold text-sm bg-green-500 hover:bg-green-600 text-white transition-colors flex items-center justify-center gap-2"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.737-1.758-.737M5.518 13.659c.257.659.696 1.139 1.08 1.865 1.403l.496.254c.263.133.578.352.637.653a6.003 6.003 0 0 1 1.462 1.757c.293.353.566.785.785 1.267a6.004 6.004 0 0 1 1.316 1.89c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.626 1.915c.38.29.69.736.685 1.08.986a6.004 6.004 0 0 1 1.89 1.86c.396.29.85.685 1.381.986a6.004 6.004 0 0 1 2.128.807c.493.31 1.08.632 1.763.995.933a6.004 6.004 0 0 1 2.325.986c.346.31.741.583 1.175.995.933a6.004 6.004 0 0 1 2.5.0.995c.493.31.995.685 1.763.995.933a6.004 6.004 0 0 1 2.672.807c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.293.353.676.785 1.126.986a6.004 6.004 0 0 1 1.86 1.89c.396.29.69.685.986 1.267a6.004 6.004 0 0 1 1.403 1.316c.149.653.352 1.52.637 1.758 1.462c.659.297 1.139.696 1.08 1.865a6.004 6.004 0 0 1 .757 1.758c.293.149.737.737 1.38 1.08 1.267a6.004 6.004 0 0 1 1.403 1.626c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.89 1.86c.396.29.69.685.986 1.267a6.004 6.004 0 0 1 1.86 1.89c.396.29.69.685.986 1.38a6.004 6.004 0 0 1 1.915 1.626c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.626 1.915c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.316 1.89c.396.29.69.685.986 1.267a6.004 6.004 0 0 1 1.89 1.86c.38.29.69.685.986 1.267a6.004 6.004 0 0 1 1.986.995a6.004 6.004 0 0 1 1.86 1.915c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.89 1.86c.396.29.69.685.986 1.267a6.004 6.004 0 0 1 1.86 1.89c.396.29.69.685.986 1.38a6.004 6.004 0 0 1 1.915 1.89c.38.29.69.685.986 1.267a6.004 6.004 0 0 1 1.986.995a6.004 6.004 0 0 1 1.626 1.915c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.293.353.676.785 1.126.986a6.004 6.004 0 0 1 1.758 1.462c.659.297 1.139.696 1.08 1.865a6.004 6.004 0 0 1 .737 1.758c.293.149.737.737 1.38 1.08 1.267a6.004 6.004 0 0 1 1.267 1.403c.352.363.676.785 1.38 1.08a6.004 6.004 0 0 1 1.403 1.316c.352.363.583.854.785 1.38a6.004 6.004 0 0 1 1.626 1.915c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.89 1.86c.396.29.69.685.986 1.267a6.004 6.004 0 0 1 1.89 1.86c.396.29.69.685.986 1.267a6.004 6.004 0 0 1 1.86 1.89c.396.29.69.685.986 1.38a6.004 6.004 0 0 1 1.915 1.89c.38.29.69.685.986 1.267a6.004 6.004 0 0 1 1.986.995a6.004 6.004 0 0 1 1.626 1.915c.31.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626c.32.363.583.854.785 1.38a6.004 6.004 0 0 1 1.915 1.626zM12 2.25C6.477 2.25 2 6.477 2 12s4.477 9.75 10 9.75 10-4.477 0-10-4.477-10-10S17.523 2.25 12 2.25z"/>
+                  </svg>
+                  Confirm Price on WhatsApp
+                </button>
+                <button
+                  onClick={() => setShowPriceConfirmation(false)}
+                  className="w-full py-3 rounded-xl font-bold text-sm border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  Continue Shopping
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       </div>
     </>

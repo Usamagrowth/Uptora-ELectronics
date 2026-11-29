@@ -249,9 +249,6 @@ export default async function handler(req, res) {
       }
 
       if (action === "bulk_delete") {
-        if (!confirm("Are you sure you want to delete the selected drafts? This action cannot be undone.")) {
-          return res.status(400).json({ error: "Delete cancelled" });
-        }
         const deletedCount = await bulkDeleteProductDrafts(draftIds);
         return res.status(200).json({ success: true, deletedCount });
       }
