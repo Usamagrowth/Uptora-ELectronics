@@ -480,12 +480,15 @@ function ProductDetailPage() {
                   </svg>
                   Confirm Price on WhatsApp
                 </button>
-                <button
-                  onClick={() => setShowPriceConfirmation(false)}
-                  className="w-full py-3 rounded-xl font-bold text-sm border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
-                >
-                  Continue Shopping
-                </button>
+               <button
+                  onClick={() => {
+                  setShowPriceConfirmation(false);
+                 router.push("/checkout");
+               }}
+               className="w-full py-3 rounded-xl font-bold text-sm border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+               >
+            Proceed to Checkout
+            </button>
               </div>
             </div>
           </div>
