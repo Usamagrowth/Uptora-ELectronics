@@ -1,6 +1,7 @@
 import { validateAndPriceCart } from "../cart";
 import { createOrder, findOrderByPaymentReference } from "../db/orders";
 import { sendOrderEmails } from "../email";
+import { createEvent } from "../db/analytics";
 
 function parseMetadataCart(metadata = {}) {
   try {
@@ -53,6 +54,36 @@ export async function fulfillPaystackPayment({ data }) {
   });
 
   await sendOrderEmails({ order, customerEmail, customerName });
+
+  // Track purchase to MongoDB (server-side)
+  try {
+    // Extract visitor/session IDs from metadata if available
+    const visitorId = metadata.visitorId || null;
+    const sessionId = metadata.sessionId || null;
+    const pageUrl = metadata.pageUrl || null;
+    const referrer = metadata.referrer || null;
+
+    if (visitorId && sessionId) {
+      await createEvent({
+        eventType: "Purchase",
+        visitorId,
+        sessionId,
+        pageUrl: pageUrl || "https://uptoraelectronics.com/checkout",
+        referrer,
+        value: totalAmount,
+        currency: "NGN",
+        utmSource: metadata.utmSource || null,
+        utmMedium: metadata.utmMedium || null,
+        utmCampaign: metadata.utmCampaign || null,
+        utmContent: metadata.utmContent || null,
+        utmTerm: metadata.utmTerm || null,
+        deviceCategory: metadata.deviceCategory || null,
+      });
+    }
+  } catch (error) {
+    // Log error but don't fail the order creation
+    console.error("[fulfillPayment] Failed to track purchase to MongoDB:", error);
+  }
 
   return { order, duplicate: false };
 }

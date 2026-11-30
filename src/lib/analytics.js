@@ -1,6 +1,6 @@
 /**
  * E-commerce Analytics Helper
- * Supports Google Analytics 4 (GA4) and Meta Pixel (Facebook Pixel)
+ * Supports Google Analytics 4 (GA4), Meta Pixel (Facebook Pixel), and MongoDB Analytics
  */
 
 // GA4 Tracking ID
@@ -33,6 +33,9 @@ function fbq(...args) {
 export function trackPageView(pagePath, pageTitle) {
   if (typeof window === "undefined") return;
 
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
+
   // GA4 page view
   gtag("event", "page_view", {
     page_location: window.location.href,
@@ -42,6 +45,17 @@ export function trackPageView(pagePath, pageTitle) {
 
   // Meta Pixel page view
   fbq("track", "PageView");
+
+  // MongoDB page view
+  trackToMongoDB({
+    eventType: "PageView",
+    ...trackingData,
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
+  });
 }
 
 /**
@@ -49,6 +63,9 @@ export function trackPageView(pagePath, pageTitle) {
  */
 export function trackViewContent(product) {
   if (typeof window === "undefined" || !product) return;
+
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
 
   // GA4 view_item
   gtag("event", "view_item", {
@@ -73,6 +90,22 @@ export function trackViewContent(product) {
     value: product.price || 0,
     currency: "NGN",
   });
+
+  // MongoDB ViewContent
+  trackToMongoDB({
+    eventType: "ViewContent",
+    ...trackingData,
+    productId: String(product.id),
+    productName: product.name,
+    productCategory: product.category,
+    value: product.price,
+    currency: "NGN",
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
+  });
 }
 
 /**
@@ -80,6 +113,9 @@ export function trackViewContent(product) {
  */
 export function trackAddToCart(product, quantity = 1) {
   if (typeof window === "undefined" || !product) return;
+
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
 
   const value = (product.price || 0) * quantity;
 
@@ -106,6 +142,22 @@ export function trackAddToCart(product, quantity = 1) {
     value: value,
     currency: "NGN",
   });
+
+  // MongoDB AddToCart
+  trackToMongoDB({
+    eventType: "AddToCart",
+    ...trackingData,
+    productId: String(product.id),
+    productName: product.name,
+    productCategory: product.category,
+    value: value,
+    currency: "NGN",
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
+  });
 }
 
 /**
@@ -113,6 +165,9 @@ export function trackAddToCart(product, quantity = 1) {
  */
 export function trackInitiateCheckout(cart, cartTotal) {
   if (typeof window === "undefined" || !cart || cart.length === 0) return;
+
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
 
   const items = cart.map((item) => ({
     item_id: item.id,
@@ -136,6 +191,19 @@ export function trackInitiateCheckout(cart, cartTotal) {
     currency: "NGN",
     num_items: cart.length,
   });
+
+  // MongoDB InitiateCheckout
+  trackToMongoDB({
+    eventType: "InitiateCheckout",
+    ...trackingData,
+    value: cartTotal,
+    currency: "NGN",
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
+  });
 }
 
 /**
@@ -143,6 +211,9 @@ export function trackInitiateCheckout(cart, cartTotal) {
  */
 export function trackPurchase(orderId, cart, cartTotal) {
   if (typeof window === "undefined" || !orderId) return;
+
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
 
   const items = cart.map((item) => ({
     item_id: item.id,
@@ -167,6 +238,19 @@ export function trackPurchase(orderId, cart, cartTotal) {
     currency: "NGN",
     num_items: cart.length,
   });
+
+  // MongoDB Purchase
+  trackToMongoDB({
+    eventType: "Purchase",
+    ...trackingData,
+    value: cartTotal,
+    currency: "NGN",
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
+  });
 }
 
 /**
@@ -175,9 +259,95 @@ export function trackPurchase(orderId, cart, cartTotal) {
 export function trackSearch(searchTerm) {
   if (typeof window === "undefined" || !searchTerm) return;
 
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
+
   // GA4 search
   gtag("event", "search", {
     search_term: searchTerm,
+  });
+
+  // MongoDB Search
+  trackToMongoDB({
+    eventType: "Search",
+    ...trackingData,
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
+  });
+}
+
+/**
+ * Track remove from cart
+ */
+export function trackRemoveFromCart(product, quantity = 1) {
+  if (typeof window === "undefined" || !product) return;
+
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
+
+  const value = (product.price || 0) * quantity;
+
+  // GA4 remove_from_cart
+  gtag("event", "remove_from_cart", {
+    currency: "NGN",
+    value: value,
+    items: [
+      {
+        item_id: product.id,
+        item_name: product.name,
+        category: product.category || "Uncategorized",
+        price: product.price || 0,
+        quantity: quantity,
+      },
+    ],
+  });
+
+  // MongoDB RemoveFromCart
+  trackToMongoDB({
+    eventType: "RemoveFromCart",
+    ...trackingData,
+    productId: String(product.id),
+    productName: product.name,
+    productCategory: product.category,
+    value: value,
+    currency: "NGN",
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
+  });
+}
+
+/**
+ * Track WhatsApp click
+ */
+export function trackWhatsAppClick(product = null) {
+  if (typeof window === "undefined") return;
+
+  const trackingData = getTrackingData();
+  if (!trackingData) return;
+
+  // Meta Pixel Contact event
+  fbq("track", "Contact", {
+    content_name: product ? product.name : "WhatsApp Enquiry",
+  });
+
+  // MongoDB WhatsAppClick
+  trackToMongoDB({
+    eventType: "WhatsAppClick",
+    ...trackingData,
+    productId: product ? String(product.id) : null,
+    productName: product ? product.name : null,
+    productCategory: product ? product.category : null,
+    utmSource: trackingData.utmParams?.utm_source,
+    utmMedium: trackingData.utmParams?.utm_medium,
+    utmCampaign: trackingData.utmParams?.utm_campaign,
+    utmContent: trackingData.utmParams?.utm_content,
+    utmTerm: trackingData.utmParams?.utm_term,
   });
 }
 
@@ -190,4 +360,52 @@ export function initMetaPixel() {
   // Meta Pixel initialization
   fbq("init", META_PIXEL_ID);
   fbq("track", "PageView");
+}
+
+/**
+ * Track event to MongoDB (non-blocking)
+ */
+async function trackToMongoDB(eventData) {
+  if (typeof window === "undefined") return;
+
+  try {
+    // Use navigator.sendBeacon for better reliability on page unload
+    const payload = JSON.stringify(eventData);
+    
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/analytics/track", new Blob([payload], {
+        type: "application/json",
+      }));
+    } else {
+      // Fallback to fetch
+      await fetch("/api/analytics/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      });
+    }
+  } catch (error) {
+    // Silently fail to avoid disrupting user experience
+    console.error("[Analytics] Failed to track to MongoDB:", error);
+  }
+}
+
+/**
+ * Get common tracking data
+ */
+function getTrackingData() {
+  if (typeof window === "undefined") return null;
+
+  // Import dynamically to avoid circular dependencies
+  const { getVisitorId, getSessionId, getCachedUTMParams, getReferrer, getDeviceCategory } = require("./visitor-session");
+
+  return {
+    visitorId: getVisitorId(),
+    sessionId: getSessionId(),
+    pageUrl: window.location.href,
+    referrer: getReferrer(),
+    utmParams: getCachedUTMParams(),
+    deviceCategory: getDeviceCategory(),
+  };
 }

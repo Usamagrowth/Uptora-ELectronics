@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShoppingBag, Trash2, X } from "lucide-react";
-import { trackInitiateCheckout } from "../lib/analytics";
+import { trackInitiateCheckout, trackRemoveFromCart } from "../lib/analytics";
 
 function formatPrice(amount) {
   return `NGN ${amount.toLocaleString("en-NG", {
@@ -77,7 +77,10 @@ function CartSidebar({ cart, onRemove, cartTotal, isOpen, onClose }) {
                     </p>
                   </div>
                   <button
-                    onClick={() => onRemove(item.id)}
+                    onClick={() => {
+                      trackRemoveFromCart(item, item.quantity);
+                      onRemove(item.id);
+                    }}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-400 transition hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/40"
                     title="Remove"
                     aria-label={`Remove ${item.name}`}

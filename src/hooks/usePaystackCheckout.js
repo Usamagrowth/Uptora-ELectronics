@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { getVisitorId, getSessionId, getCachedUTMParams, getReferrer, getDeviceCategory } from "../lib/visitor-session";
 
 const PENDING_KEY = "uptora_paystack_pending";
 
@@ -24,10 +25,33 @@ export function usePaystackCheckout() {
     setError("");
 
     try {
+      // Get tracking data for server-side purchase tracking
+      const visitorId = getVisitorId();
+      const sessionId = getSessionId();
+      const utmParams = getCachedUTMParams();
+      const referrer = getReferrer();
+      const deviceCategory = getDeviceCategory();
+
       const response = await fetch("/api/checkout/paystack", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, address, city, phone }),
+        body: JSON.stringify({ 
+          items, 
+          address, 
+          city, 
+          phone,
+          // Pass tracking data in metadata for server-side purchase tracking
+          visitorId,
+          sessionId,
+          pageUrl: typeof window !== "undefined" ? window.location.href : null,
+          referrer,
+          utmSource: utmParams?.utm_source,
+          utmMedium: utmParams?.utm_medium,
+          utmCampaign: utmParams?.utm_campaign,
+          utmContent: utmParams?.utm_content,
+          utmTerm: utmParams?.utm_term,
+          deviceCategory,
+        }),
       });
 
       const payload = await response.json();

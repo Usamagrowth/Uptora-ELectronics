@@ -15,6 +15,7 @@ import {
   Trash2,
   Image as ImageIcon,
   X,
+  BarChart3,
 } from "lucide-react";
 import ProductForm from "../components/admin/ProductForm";
 import ProductList from "../components/admin/ProductList";
@@ -22,6 +23,7 @@ import CategoryForm from "../components/admin/CategoryForm";
 import HeroBannerManager from "../components/admin/HeroBannerManager";
 import DeliveryOTPManager from "../components/admin/DeliveryOTPManager";
 import ProductIntelligence from "../components/admin/ProductIntelligence";
+import AnalyticsDashboard from "../components/admin/AnalyticsDashboard";
 import AuthModal from "../components/auth/AuthModal";
 import { FaNairaSign } from "react-icons/fa6";
 import { getCanonicalUrl } from "../lib/site";
@@ -364,6 +366,7 @@ function AdminPage() {
     { key: "categories", label: "Categories", icon: Package },
     { key: "hero-banner", label: "Hero Banner", icon: ImageIcon },
     { key: "product-intelligence", label: "Product Intelligence", icon: FaNairaSign },
+    { key: "analytics", label: "Analytics", icon: BarChart3 },
   ];
 
   return (
@@ -651,6 +654,10 @@ function AdminPage() {
         ) : activeTab === "product-intelligence" ? (
           <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden p-6">
             <ProductIntelligence />
+          </section>
+        ) : activeTab === "analytics" ? (
+          <section className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden p-6">
+            <AnalyticsDashboard />
           </section>
         ) : null}
 

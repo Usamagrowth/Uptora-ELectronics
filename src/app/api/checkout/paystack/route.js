@@ -26,7 +26,7 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { items, address, city, phone } = body;
+    const { items, address, city, phone, visitorId, sessionId, pageUrl, referrer, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, deviceCategory } = body;
 
     if (!address?.trim() || !city?.trim() || !phone?.trim()) {
       return NextResponse.json({ error: "Complete your delivery details." }, { status: 400 });
@@ -57,6 +57,17 @@ export async function POST(request) {
         shippingCity: city.trim(),
         shippingPhone: phone.trim(),
         totalAmount: String(totalAmount),
+        // Analytics tracking data for server-side purchase tracking
+        visitorId,
+        sessionId,
+        pageUrl,
+        referrer,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        utmContent,
+        utmTerm,
+        deviceCategory,
       },
     });
 

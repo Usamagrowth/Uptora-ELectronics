@@ -12,6 +12,7 @@ import Footer from "../components/Footer";
 import WhatsAppChat from "../components/WhatsAppChat";
 import AIAssistant from "../components/ai/AIAssistant";
 import { trackPageView } from "../lib/analytics";
+import { initializeTracking } from "../lib/visitor-session";
 
 // Define your IDs
 const GA_MEASUREMENT_ID = "G-JMNCP6621E";
@@ -21,6 +22,11 @@ function AppShell({ Component, pageProps }) {
   const { cart, cartCount, removeFromCart, cartTotal } = useProductsContext();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const router = useRouter();
+
+  // Initialize analytics tracking (visitor/session IDs, UTM params)
+  useEffect(() => {
+    initializeTracking();
+  }, []);
 
   // Register service worker for PWA (client-side only)
   useEffect(() => {

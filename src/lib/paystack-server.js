@@ -92,7 +92,7 @@ export async function initializePaystackTransaction({
 
   return {
     reference: payload.data.reference,
-    authorizationUrl: payload.data.authorization_url,
+    authorizationUrl: payload.data.authorizationUrl,
     accessCode: payload.data.access_code,
     channels: getPaymentChannels(),
   };

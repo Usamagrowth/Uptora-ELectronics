@@ -6,7 +6,7 @@ import { useProductsContext } from "../context/ProductsContext";
 import ProductCard from "../components/ProductCard";
 import { BadgeCheck, Truck, LockKeyhole, ShieldCheck, Headphones, Package } from "lucide-react";
 import { getCanonicalUrl } from "../lib/site";
-import { trackViewContent, trackAddToCart } from "../lib/analytics";
+import { trackViewContent, trackAddToCart, trackWhatsAppClick } from "../lib/analytics";
 
 function ProductDetailPage() {
   const router = useRouter();
@@ -174,6 +174,10 @@ function ProductDetailPage() {
     const productUrl = typeof window !== "undefined" ? window.location.href : "";
     const message = `Hi Uptora Electronics! I'm interested in confirming the price and availability for:\n\nProduct: ${product.name}\n${product.brand ? `Brand: ${product.brand}\n` : ""}${product.category ? `Category: ${product.category}\n` : ""}Displayed Price: ₦${product.price.toLocaleString()}\n\nProduct Link: ${productUrl}\n\nCould you please confirm the current price and availability?`;
     const whatsappUrl = `https://wa.me/2349024988998?text=${encodeURIComponent(message)}`;
+    
+    // Track WhatsApp click
+    trackWhatsAppClick(product);
+    
     window.open(whatsappUrl, "_blank");
     setShowPriceConfirmation(false);
   }
