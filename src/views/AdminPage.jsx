@@ -86,7 +86,7 @@ function AdminPage() {
 
     async function fetchProducts() {
       try {
-        const response = await fetch("/api/products", {
+        const response = await fetch("/api/products?includeAll=true", {
           cache: 'no-store'
         });
         
@@ -164,7 +164,9 @@ function AdminPage() {
       if (!response.ok) throw new Error(payload.error || "Unable to save product.");
       
       // Refresh products list
-      const productsResponse = await fetch("/api/products");
+     const productsResponse = await fetch("/api/products?includeAll=true", {
+  cache: "no-store",
+});
       if (productsResponse.ok) {
         const productsData = await productsResponse.json();
         setProducts(productsData.products || []);
@@ -194,7 +196,9 @@ function AdminPage() {
       if (!response.ok) throw new Error(payload.error || "Unable to perform bulk action.");
       
       // Refresh products list
-      const productsResponse = await fetch("/api/products");
+     const productsResponse = await fetch("/api/products?includeAll=true", {
+  cache: "no-store",
+});
       if (productsResponse.ok) {
         const productsData = await productsResponse.json();
         setProducts(productsData.products || []);

@@ -22,12 +22,26 @@ export default async function handler(req, res) {
           minPrice,
           maxPrice,
           search,
+          isPublished,
+          isArchived,
+          includeAll,
           limit = 200,
           skip = 0,
           sortBy = "createdAt",
           sortOrder = "desc",
         } = req.query;
 
+      // Protect requests that access unpublished or archived products
+const requestsNonPublicProducts =
+  includeAll === "true" ||
+  isPublished === "false" ||
+  isArchived === "true";
+
+if (requestsNonPublicProducts) {
+  const getAuthError = await requireAdmin(req, res);
+  if (getAuthError) return getAuthError;
+}
+        
         const filters = {};
         if (category) filters.category = category;
         if (brand) filters.brand = brand;
@@ -40,9 +54,22 @@ export default async function handler(req, res) {
         if (maxPrice) filters.maxPrice = maxPrice;
         if (search) filters.search = search;
         
+        // Handle isPublished filter (can be true, false, or "all")
+        if (isPublished !== undefined && isPublished !== "all") {
+          filters.isPublished = isPublished === "true";
+        }
+        
+        // Handle isArchived filter (can be true, false, or "all")
+        if (isArchived !== undefined && isArchived !== "all") {
+          filters.isArchived = isArchived === "true";
+        }
+        
         // By default, only show published and non-archived products for storefront
-        // This can be overridden by explicitly setting isPublished or isArchived
-        if (filters.isPublished === undefined && filters.isArchived === undefined) {
+        // This can be overridden by explicitly setting isPublished, isArchived, or includeAll
+        if (includeAll === "true") {
+          // Return all products regardless of status (for admin dashboard)
+          // Don't set isPublished or isArchived filters
+        } else if (filters.isPublished === undefined && filters.isArchived === undefined) {
           filters.isPublished = true;
           filters.isArchived = false;
         }
