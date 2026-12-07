@@ -68,11 +68,9 @@ function Navbar({ cartCount, onCartOpen }) {
       <div className="w-full bg-brand-600 text-white overflow-hidden" style={{ height: '36px' }}>
         <div className="flex items-center h-full animate-marquee whitespace-nowrap">
           <span className="text-xs font-medium px-8">
-            <Package className="inline-block w-4 h-4 mr-1" /> Free delivery on orders above ₦200,000 &nbsp;&nbsp;|&nbsp;&nbsp; 
-            <BadgeCheck className="inline-block w-4 h-4 mr-1" /> 100% Genuine Products &nbsp;&nbsp;|&nbsp;&nbsp; 
+             <BadgeCheck className="inline-block w-4 h-4 mr-1" /> 100% Genuine Products &nbsp;&nbsp;|&nbsp;&nbsp; 
             <Phone className="inline-block w-4 h-4 mr-1" /> Call: 09024988998 &nbsp;&nbsp;|&nbsp;&nbsp; 
             <LockKeyhole className="inline-block w-4 h-4 mr-1" /> Secure Payment via Paystack &nbsp;&nbsp;|&nbsp;&nbsp; 
-            <Package className="inline-block w-4 h-4 mr-1" /> Free delivery on orders above ₦200,000 &nbsp;&nbsp;|&nbsp;&nbsp; 
             <BadgeCheck className="inline-block w-4 h-4 mr-1" /> 100% Genuine Products &nbsp;&nbsp;|&nbsp;&nbsp; 
             <Phone className="inline-block w-4 h-4 mr-1" /> Call: 09024988998 &nbsp;&nbsp;|&nbsp;&nbsp; 
             <LockKeyhole className="inline-block w-4 h-4 mr-1" /> Secure Payment via Paystack &nbsp;&nbsp;|&nbsp;&nbsp; 
