@@ -32,12 +32,14 @@ function fbq(...args) {
 
 /**
  * Safe window.ttq wrapper (TikTok Pixel)
- * TikTok Pixel uses a queue array pattern, not a function
+ * TikTok Pixel uses a queue array with helper methods
+ * The official code creates ttq as an array with method helpers
  */
 function ttq(...args) {
   try {
     if (typeof window !== "undefined" && window.ttq) {
-      // TikTok Pixel uses array.push pattern: ttq.push(['track', 'PageView'])
+      // TikTok Pixel uses queue pattern: ttq.push(['track', 'PageView'])
+      // The official code adds helper methods to the array
       window.ttq.push(args);
     }
   } catch (error) {
