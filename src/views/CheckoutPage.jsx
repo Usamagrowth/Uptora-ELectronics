@@ -121,7 +121,8 @@ export default function CheckoutPage() {
           clearPendingPaymentRef();
           setVerifiedTotal(payload.order?.totalAmount ?? cartTotal);
           setPaymentSuccess(true);
-          trackPurchase(paymentRef, cart, cartTotal);
+          // Track purchase with event_id for TikTok deduplication
+          trackPurchase(paymentRef, cart, cartTotal, `${paymentRef}_tiktok`);
           clearCart();
           router.replace("/checkout", undefined, { shallow: true });
         }
@@ -186,7 +187,8 @@ export default function CheckoutPage() {
       const order = await finalizeDemoOrder(result.reference);
       setVerifiedTotal(order.total ?? cartTotal);
       setPaymentSuccess(true);
-      trackPurchase(result.reference, cart, cartTotal);
+      // Track purchase with event_id for TikTok deduplication
+      trackPurchase(result.reference, cart, cartTotal, `${result.reference}_tiktok`);
       clearCart();
       return { skipSuccess: true };
     }

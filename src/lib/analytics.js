@@ -1,6 +1,6 @@
 /**
  * E-commerce Analytics Helper
- * Supports Google Analytics 4 (GA4), Meta Pixel (Facebook Pixel), and MongoDB Analytics
+ * Supports Google Analytics 4 (GA4), Meta Pixel (Facebook Pixel), TikTok Pixel, and MongoDB Analytics
  */
 
 // GA4 Tracking ID
@@ -8,6 +8,9 @@ const GA4_MEASUREMENT_ID = "G-JMNCP6621E";
 
 // Meta Pixel ID (will be loaded via environment or fallback)
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || null;
+
+// TikTok Pixel ID (will be loaded via environment or fallback)
+const TIKTOK_PIXEL_ID = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID || null;
 
 /**
  * Safe window.gtag wrapper
@@ -24,6 +27,22 @@ function gtag(...args) {
 function fbq(...args) {
   if (typeof window !== "undefined" && window.fbq) {
     window.fbq(...args);
+  }
+}
+
+/**
+ * Safe window.ttq wrapper (TikTok Pixel)
+ * TikTok Pixel uses a queue array pattern, not a function
+ */
+function ttq(...args) {
+  try {
+    if (typeof window !== "undefined" && window.ttq) {
+      // TikTok Pixel uses array.push pattern: ttq.push(['track', 'PageView'])
+      window.ttq.push(args);
+    }
+  } catch (error) {
+    // Silently fail to avoid breaking page functionality
+    console.error("[TikTok Pixel] Tracking error:", error);
   }
 }
 
@@ -45,6 +64,9 @@ export function trackPageView(pagePath, pageTitle) {
 
   // Meta Pixel page view
   fbq("track", "PageView");
+
+  // TikTok Pixel page view
+  ttq(["track", "PageView"]);
 
   // MongoDB page view
   trackToMongoDB({
@@ -90,6 +112,15 @@ export function trackViewContent(product) {
     value: product.price || 0,
     currency: "NGN",
   });
+
+  // TikTok Pixel ViewContent
+  ttq(["track", "ViewContent", {
+    content_id: String(product.id),
+    content_name: product.name,
+    content_category: product.category || "Uncategorized",
+    value: product.price || 0,
+    currency: "NGN",
+  }]);
 
   // MongoDB ViewContent
   trackToMongoDB({
@@ -143,6 +174,16 @@ export function trackAddToCart(product, quantity = 1) {
     currency: "NGN",
   });
 
+  // TikTok Pixel AddToCart
+  ttq(["track", "AddToCart", {
+    content_id: String(product.id),
+    content_name: product.name,
+    content_category: product.category || "Uncategorized",
+    value: value,
+    currency: "NGN",
+    quantity: quantity,
+  }]);
+
   // MongoDB AddToCart
   trackToMongoDB({
     eventType: "AddToCart",
@@ -192,6 +233,14 @@ export function trackInitiateCheckout(cart, cartTotal) {
     num_items: cart.length,
   });
 
+  // TikTok Pixel InitiateCheckout
+  ttq(["track", "InitiateCheckout", {
+    content_id: cart.map((item) => String(item.id)),
+    content_type: "product",
+    value: cartTotal || 0,
+    currency: "NGN",
+  }]);
+
   // MongoDB InitiateCheckout
   trackToMongoDB({
     eventType: "InitiateCheckout",
@@ -209,7 +258,7 @@ export function trackInitiateCheckout(cart, cartTotal) {
 /**
  * Track purchase
  */
-export function trackPurchase(orderId, cart, cartTotal) {
+export function trackPurchase(orderId, cart, cartTotal, eventId = null) {
   if (typeof window === "undefined" || !orderId) return;
 
   const trackingData = getTrackingData();
@@ -238,6 +287,20 @@ export function trackPurchase(orderId, cart, cartTotal) {
     currency: "NGN",
     num_items: cart.length,
   });
+
+  // TikTok Pixel Purchase (with event_id for deduplication)
+  const tikTokEvent = {
+    content_id: cart.map((item) => String(item.id)),
+    content_type: "product",
+    value: cartTotal || 0,
+    currency: "NGN",
+  };
+  
+  if (eventId) {
+    tikTokEvent.event_id = eventId;
+  }
+  
+  ttq(["track", "Purchase", tikTokEvent]);
 
   // MongoDB Purchase
   trackToMongoDB({
@@ -360,6 +423,18 @@ export function initMetaPixel() {
   // Meta Pixel initialization
   fbq("init", META_PIXEL_ID);
   fbq("track", "PageView");
+}
+
+/**
+ * Initialize TikTok Pixel (called once on page load)
+ */
+export function initTikTokPixel() {
+  if (typeof window === "undefined" || !TIKTOK_PIXEL_ID) return;
+
+  // TikTok Pixel initialization uses queue pattern
+  // The script in _app.jsx already handles load() and page()
+  // This function is kept for future use if needed
+  // The Pixel is already initialized by the script tag
 }
 
 /**

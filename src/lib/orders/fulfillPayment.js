@@ -2,6 +2,7 @@ import { validateAndPriceCart } from "../cart";
 import { createOrder, findOrderByPaymentReference } from "../db/orders";
 import { sendOrderEmails } from "../email";
 import { createEvent } from "../db/analytics";
+import { sendTikTokPurchaseEvent } from "../tiktok-events-api";
 
 function parseMetadataCart(metadata = {}) {
   try {
@@ -83,6 +84,23 @@ export async function fulfillPaystackPayment({ data }) {
   } catch (error) {
     // Log error but don't fail the order creation
     console.error("[fulfillPayment] Failed to track purchase to MongoDB:", error);
+  }
+
+  // Send TikTok Purchase event via Events API (server-side)
+  try {
+    await sendTikTokPurchaseEvent({
+      paymentReference,
+      orderId: order._id.toString(),
+      cart: validatedItems,
+      cartTotal: totalAmount,
+      customerEmail,
+      customerName,
+      visitorId: metadata.visitorId || null,
+      sessionId: metadata.sessionId || null,
+    });
+  } catch (error) {
+    // Log error but don't fail the order creation
+    console.error("[fulfillPayment] Failed to send TikTok Purchase event:", error);
   }
 
   return { order, duplicate: false };
